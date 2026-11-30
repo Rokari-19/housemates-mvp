@@ -1,6 +1,14 @@
-const API_BASE = (import.meta.env.VITE_API_URL || "http://localhost:8000/api").replace(/\/$/, "");
+const configuredApiUrl = import.meta.env.VITE_API_URL?.trim();
+const developmentApiUrl = import.meta.env.DEV ? "http://localhost:8000/api" : "";
+const API_BASE = (configuredApiUrl || developmentApiUrl).replace(/\/+$/, "");
 
 async function rawRequest(path, options = {}, token = null) {
+  if (!API_BASE) {
+    throw new Error(
+      "The API URL is not configured. Set VITE_API_URL in the frontend deployment environment."
+    );
+  }
+
   const headers = { ...(options.headers || {}) };
   if (token) headers.Authorization = "Bearer " + token;
   if (options.body && !(options.body instanceof FormData)) headers["Content-Type"] = "application/json";
