@@ -10,7 +10,7 @@ A trust-first housing and housemate-discovery platform for Nigerian students, NY
 - Frontend: React 18 (JavaScript), Vite, React Router and Lucide
 - Backend: Django 5.2, Django REST Framework and Simple JWT
 - Development database: SQLite
-- Production database target: PostgreSQL
+- Production database: Neon PostgreSQL
 
 ## Implemented MVP journeys
 
@@ -19,7 +19,7 @@ A trust-first housing and housemate-discovery platform for Nigerian students, NY
 - Listing details, amenities, availability, furnishing and provider attribution
 - Itemised rent, deposit, agency, agreement, service and utility costs, plus move-in estimate
 - Provider account roles and listing submission
-- New listings enter moderation with status `review`; only `active` listings are publicly discoverable
+- New listings enter moderation with status review; only active listings are publicly discoverable
 - Listing evidence records distinguish provider identity, location, authority to let and physical inspection
 
 ### Find Housemates
@@ -45,58 +45,54 @@ Requirements: Python 3.11+, Node.js 20+, npm.
 
 ### 1. Backend
 
-```bash
-cd backend
-python -m venv .venv
-source .venv/bin/activate
-pip install -r requirements.txt
-cp .env.example .env
-python manage.py migrate --run-syncdb
-python manage.py createsuperuser
-python manage.py runserver
-```
+    cd backend
+    python -m venv .venv
+    source .venv/bin/activate
+    pip install -r requirements.txt
+    cp .env.example .env
+    python manage.py migrate
+    python manage.py createsuperuser
+    python manage.py runserver
 
-API: `http://localhost:8000/api/`  
-Admin: `http://localhost:8000/admin/`
+API: http://localhost:8000/api/  
+Admin: http://localhost:8000/admin/
 
 ### 2. Frontend
 
 In another terminal:
 
-```bash
-cd frontend
-npm install
-cp .env.example .env
-npm run dev
-```
+    cd frontend
+    npm ci
+    cp .env.example .env
+    npm run dev
 
-Web app: `http://localhost:5173`.
+Web app: http://localhost:5173.
 
-The frontend reads `VITE_API_URL`; for local development its default is `http://localhost:8000/api`.
+The frontend reads VITE_API_URL; in development it defaults to http://localhost:8000/api. Production builds require VITE_API_URL to be set explicitly.
 
 ## Main API routes
 
 | Method | Route | Purpose |
 |---|---|---|
-| GET | `/api/health/` | API health check |
-| POST | `/api/auth/signup/` | Create a seeker or provider account |
-| POST | `/api/auth/login/` | Obtain access and refresh JWTs |
-| POST | `/api/auth/token/refresh/` | Refresh access token |
-| GET | `/api/auth/me/` | Current account |
-| GET/PATCH | `/api/auth/profile/` | Seeker living preferences |
-| GET/POST | `/api/housing/listings/` | Search or submit accommodation |
-| GET/PATCH/DELETE | `/api/housing/listings/:id/` | Listing details and owner management |
-| GET | `/api/housing/listings/mine/` | Provider's own listings, including review status |
-| GET/POST/PATCH | `/api/housing/enquiries/` | Listing enquiries and provider responses |
-| GET/POST/PATCH | `/api/housing/viewings/` | Inspection requests and status/outcome updates |
-| GET | `/api/matching/matches/` | Explainable housemate matches |
-| GET/POST | `/api/matching/introductions/` | View or request introductions |
-| POST | `/api/matching/introductions/:id/respond/` | Accept or decline an introduction |
-| GET/POST | `/api/safety/blocks/` | View or block users |
-| DELETE | `/api/safety/blocks/:user_id/` | Unblock a user |
-| GET/POST | `/api/safety/reports/` | Create or review own safety reports |
+| GET | /api/health/ | API health check |
+| POST | /api/auth/signup/ | Create a seeker or provider account |
+| POST | /api/auth/login/ | Obtain access and refresh JWTs |
+| POST | /api/auth/token/refresh/ | Refresh access token |
+| GET | /api/auth/me/ | Current account |
+| GET/PATCH | /api/auth/profile/ | Seeker living preferences |
+| GET/POST | /api/housing/listings/ | Search or submit accommodation |
+| GET/PATCH/DELETE | /api/housing/listings/:id/ | Listing details and owner management |
+| GET | /api/housing/listings/mine/ | Provider's own listings, including review status |
+| GET/POST/PATCH | /api/housing/enquiries/ | Listing enquiries and provider responses |
+| GET/POST/PATCH | /api/housing/viewings/ | Inspection requests and status/outcome updates |
+| GET | /api/matching/matches/ | Explainable housemate matches |
+| GET/POST | /api/matching/introductions/ | View or request introductions |
+| POST | /api/matching/introductions/:id/respond/ | Accept or decline an introduction |
+| GET/POST | /api/safety/blocks/ | View or block users |
+| DELETE | /api/safety/blocks/:user_id/ | Unblock a user |
+| GET/POST | /api/safety/reports/ | Create or review own safety reports |
 
-JWT authentication uses `Authorization: Bearer <access-token>`. Listing filters include `search`, `city`, `area`, `listing_type`, `min_price`, `max_price`, `move_in_date`, `furnished` and `amenity`.
+JWT authentication uses Authorization: Bearer <access-token>. Listing filters include search, city, area, listing_type, min_price, max_price, move_in_date, furnished and amenity.
 
 ## Matching logic
 
@@ -114,10 +110,20 @@ The system does not use protected characteristics to rank housing or housemate o
 - Listing photos currently use externally hosted image URLs. Upload processing and object storage are not configured.
 - The platform does not collect raw NIN data.
 
-## Before staging or public launch
+## Deployment
 
-This is a functional MVP foundation, not a production launch approval. The repository currently uses unmigrated Django apps; generate and commit initial migrations with `python manage.py makemigrations accounts housing matching safety` before deploying an existing production database, then run `python manage.py migrate`.
+The repository is prepared for two Vercel projects connected to this same GitHub repository:
 
-Set a strong `DJANGO_SECRET_KEY`, `DJANGO_DEBUG=0`, production `DJANGO_ALLOWED_HOSTS`, CORS origins and a PostgreSQL `DATABASE_URL`. Add HTTPS, secure cookie/proxy configuration, managed object storage, database backups and restore tests, transactional email, monitoring, incident response, privacy notices, retention/deletion workflows and legal review. JWT logout currently clears tokens in the client; persisted refresh-token revocation/blacklisting is not configured.
+- Frontend project: Root Directory frontend/, Vite build output dist/.
+- Backend project: Root Directory backend/, native Django/Python runtime.
+- Database: Neon PostgreSQL, configured through the backend-only DATABASE_URL.
+
+See DEPLOYMENT.md for Vercel project settings, environment variables, migration steps and smoke tests.
+
+## Before public launch
+
+This is a functional MVP foundation, not a production launch approval. Initial migrations for accounts, housing, matching and safety are already committed. Apply them to the production database with python manage.py migrate before serving traffic; do not use --run-syncdb or generate duplicate migrations.
+
+Set a strong DJANGO_SECRET_KEY, DJANGO_DEBUG=0, production DJANGO_ALLOWED_HOSTS, exact frontend CORS origins and the Neon PostgreSQL DATABASE_URL. Add managed object storage before accepting user uploads, database backups and restore tests, transactional email, monitoring, incident response, privacy notices, retention/deletion workflows and legal review. JWT logout currently clears tokens in the client; persisted refresh-token revocation/blacklisting is not configured.
 
 Run automated backend/API and browser tests against the selected deployment environment before onboarding real users.
