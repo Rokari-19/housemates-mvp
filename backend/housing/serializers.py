@@ -17,8 +17,8 @@ class HostelSerializer(serializers.ModelSerializer):
 
 
 class VerificationCheckSerializer(serializers.ModelSerializer):
-    check_label = serializers.CharField(source="get_check_type_display", read_only=True)
-    status_label = serializers.CharField(source="get_status_display", read_only=True)
+    check_label = serializers.CharField(read_only=True)
+    status_label = serializers.CharField(read_only=True)
 
     class Meta:
         model = VerificationCheck
@@ -31,8 +31,8 @@ class ListingSerializer(serializers.ModelSerializer):
     hostel_details = HostelSerializer(required=False)
     verification_checks = VerificationCheckSerializer(many=True, read_only=True)
     move_in_total = serializers.IntegerField(read_only=True)
-    owner_name = serializers.CharField(source="owner.display_name", read_only=True)
-    owner_id = serializers.IntegerField(source="owner_id", read_only=True)
+    owner_name = serializers.CharField(read_only=True)
+    owner_id = serializers.IntegerField(read_only=True)
 
     class Meta:
         model = Listing
@@ -79,8 +79,8 @@ class ListingSerializer(serializers.ModelSerializer):
 
 
 class EnquirySerializer(serializers.ModelSerializer):
-    seeker_name = serializers.CharField(source="seeker.display_name", read_only=True)
-    listing_title = serializers.CharField(source="listing.title", read_only=True)
+    seeker_name = serializers.CharField(read_only=True)
+    listing_title = serializers.CharField(read_only=True)
 
     class Meta:
         model = Enquiry
@@ -89,8 +89,8 @@ class EnquirySerializer(serializers.ModelSerializer):
 
 
 class ViewingRequestSerializer(serializers.ModelSerializer):
-    listing_title = serializers.CharField(source="listing.title", read_only=True)
-    seeker_name = serializers.CharField(source="seeker.display_name", read_only=True)
+    listing_title = serializers.CharField(read_only=True)
+    seeker_name = serializers.CharField(read_only=True)
 
     class Meta:
         model = ViewingRequest
