@@ -1,5 +1,5 @@
 const configuredApiUrl = import.meta.env.VITE_API_URL?.trim();
-const developmentApiUrl = import.meta.env.DEV ? "http://localhost:8000/api" : "";
+const developmentApiUrl = import.meta.env.DEV ? "https://housemates-backend.vercel.app/api" : "";
 const API_BASE = (configuredApiUrl || developmentApiUrl).replace(/\/+$/, "");
 
 async function rawRequest(path, options = {}, token = null) {
